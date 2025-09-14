@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Divisor de Gastos</title>
+  <meta name="description" content="Página simple para dividir gastos entre amigos y calcular quién le paga a quién." />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+  <header class="bg-white shadow-sm sticky top-0 z-10">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+      <h1 class="text-xl sm:text-2xl font-black tracking-tight">Divisor de Gastos</h1>
+      <div class="flex items-center gap-2 text-sm">
+        <label for="currency" class="sr-only">Moneda</label>
+        <select id="currency" class="border rounded-lg px-2 py-1">
+          <option value="ARS" selected>ARS</option>
+          <option value="USD">USD</option>
+          <option value="EUR">EUR</option>
+        </select>
+        <button id="btnReset" class="px-3 py-1 rounded-lg border hover:bg-slate-100">Nuevo</button>
+        <button id="btnExport" class="px-3 py-1 rounded-lg border hover:bg-slate-100">Exportar</button>
+       
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-6 space-y-8">
+    <!-- PARTICIPANTES -->
+    <section class="bg-white rounded-2xl shadow p-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-bold">Participantes</h2>
+      </div>
+      <form id="formPerson" class="flex flex-col sm:flex-row gap-3">
+        <input id="personName" type="text" class="border rounded-lg px-3 py-2 flex-1" placeholder="Nombre (ej: Martín)" required />
+        <button class="bg-slate-900 text-white rounded-lg px-4 py-2 hover:opacity-90">Agregar</button>
+      </form>
+      <div id="peopleList" class="mt-4 grid sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
+    </section>
+
+    <!-- GASTOS -->
+    <section class="bg-white rounded-2xl shadow p-4">
+      <h2 class="text-lg font-bold mb-3">Agregar gasto</h2>
+      <form id="formExpense" class="grid sm:grid-cols-2 gap-3">
+        <input id="expDesc" type="text" class="border rounded-lg px-3 py-2" placeholder="Descripción (ej: Asado)" required />
+        <input id="expAmount" type="number" step="0.01" min="0" class="border rounded-lg px-3 py-2" placeholder="Monto" required />
+
+        <div>
+          <label class="block text-sm mb-1">Pagó</label>
+          <select id="expPayer" class="border rounded-lg px-3 py-2 w-full" required></select>
+        </div>
+
+        <div>
+          <label class="block text-sm mb-1">Tipo de reparto</label>
+          <select id="splitType" class="border rounded-lg px-3 py-2 w-full">
+            <option value="equal" selected>En partes iguales</option>
+            <option value="weights">Por pesos (consumo)</option>
+          </select>
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block text-sm mb-2">Participan</label>
+          <div id="participantsBox" class="grid grid-cols-2 md:grid-cols-3 gap-2"></div>
+          <p class="text-xs text-slate-500 mt-1" id="weightsHint" hidden>
+            Ingresá el "peso" (porciones, unidades, etc.) para cada participante. Se prorratea según esos pesos.
+          </p>
+        </div>
+
+        <div class="sm:col-span-2 flex items-center justify-end gap-2">
+          <button class="bg-slate-900 text-white rounded-lg px-4 py-2 hover:opacity-90">Agregar gasto</button>
+        </div>
+      </form>
+
+      <div class="mt-6">
+        <h3 class="font-semibold mb-2">Gastos registrados</h3>
+        <div class="overflow-auto">
+          <table class="min-w-full text-sm border">
+            <thead class="bg-slate-100">
+              <tr>
+                <th class="border px-2 py-1 text-left">Descripción</th>
+                <th class="border px-2 py-1">Monto</th>
+                <th class="border px-2 py-1">Pagó</th>
+                <th class="border px-2 py-1">Participan</th>
+                <th class="border px-2 py-1">Reparto</th>
+                <th class="border px-2 py-1">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="expensesTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- BALANCES Y LIQUIDACIÓN -->
+    <section class="bg-white rounded-2xl shadow p-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold">Balances</h2>
+      </div>
+      <div class="mt-4 overflow-auto">
+        <table class="min-w-full text-sm border">
+          <thead class="bg-slate-100">
+            <tr>
+              <th class="border px-2 py-1 text-left">Persona</th>
+              <th class="border px-2 py-1">Pagó</th>
+              <th class="border px-2 py-1">Le correspondía</th>
+              <th class="border px-2 py-1">Balance</th>
+            </tr>
+          </thead>
+          <tbody id="balancesTable"></tbody>
+        </table>
+      </div>
+
+      <div class="mt-6">
+        <h3 class="font-semibold mb-2">Pagos sugeridos</h3>
+        <ul id="settlementsList" class="list-disc pl-6 text-sm space-y-1"></ul>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-slate-500 py-8">
+      jml.desarrollador@gmail.com
+    </footer>
+  </main>
+
+  <script type="module" src="app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+</body>
+</html>
